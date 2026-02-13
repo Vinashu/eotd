@@ -1,7 +1,7 @@
 # EOTD Game
 
-![Node.js](https://img.shields.io/badge/Node.js-runtime-339933?logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express-4.19.x-000000?logo=express&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.x-339933.svg)
+![Express](https://img.shields.io/badge/Express-4.x-000000.svg)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=000)
 ![Canvas](https://img.shields.io/badge/HTML5-Canvas-E34F26?logo=html5&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active-2ea44f)
