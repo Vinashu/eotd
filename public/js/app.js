@@ -21,6 +21,27 @@ const diceStatus = document.getElementById("dice-status");
 
 const rewardPanel = document.getElementById("reward-panel");
 
+const assetConfig = {
+  zombies: ["assets/images/zombies/zombie_token_01.png"],
+  barricade: ["assets/images/barricade/barricade_state_01.png"],
+  car: ["assets/images/car/car_state_01.png"],
+  dice: ["assets/images/dice/dice_set_01.png"]
+};
+
+const atlasConfig = {
+  zombies: { cols: 4, rows: 3, frameCount: 12 },
+  barricade: { cols: 2, rows: 3, frameCount: 6 },
+  car: { cols: 4, rows: 2, frameCount: 8 },
+  dice: { cols: 3, rows: 1, frameCount: 3 }
+};
+
+const assets = {
+  zombies: [],
+  barricade: [],
+  car: [],
+  dice: []
+};
+
 const state = {
   maxBarricadeHp: 10,
   round: 1,
@@ -36,6 +57,132 @@ const state = {
   lastRoll: { lawn: [], barricade: [], garage: [] },
   logs: []
 };
+
+function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  return image;
+}
+
+function loadAssets() {
+  Object.keys(assetConfig).forEach((group) => {
+    assets[group] = assetConfig[group].map((src) => loadImage(src));
+  });
+
+  const allImages = Object.values(assets).flat();
+  allImages.forEach((image) => {
+    image.addEventListener("load", drawBoard);
+    image.addEventListener("error", drawBoard);
+  });
+}
+
+function drawImageContain(image, x, y, width, height) {
+  if (!image || !image.complete || image.naturalWidth === 0) {
+    return false;
+  }
+
+  const imageRatio = image.naturalWidth / image.naturalHeight;
+  const boxRatio = width / height;
+
+  let drawWidth = width;
+  let drawHeight = height;
+  if (imageRatio > boxRatio) {
+    drawHeight = width / imageRatio;
+  } else {
+    drawWidth = height * imageRatio;
+  }
+
+  const drawX = x + (width - drawWidth) / 2;
+  const drawY = y + (height - drawHeight) / 2;
+  ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+  return true;
+}
+
+function drawAtlasFrameContain(image, atlas, frameIndex, x, y, width, height) {
+  if (!image || !image.complete || image.naturalWidth === 0) {
+    return false;
+  }
+
+  const safeAtlas = atlas || { cols: 1, rows: 1, frameCount: 1 };
+  const cols = Math.max(1, safeAtlas.cols);
+  const rows = Math.max(1, safeAtlas.rows);
+  const maxFrame = Math.max(1, safeAtlas.frameCount || cols * rows);
+  const safeFrame = Math.max(0, Math.min(maxFrame - 1, frameIndex));
+
+  const frameWidth = image.naturalWidth / cols;
+  const frameHeight = image.naturalHeight / rows;
+
+  const sx = (safeFrame % cols) * frameWidth;
+  const sy = Math.floor(safeFrame / cols) * frameHeight;
+
+  const imageRatio = frameWidth / frameHeight;
+  const boxRatio = width / height;
+
+  let drawWidth = width;
+  let drawHeight = height;
+  if (imageRatio > boxRatio) {
+    drawHeight = width / imageRatio;
+  } else {
+    drawWidth = height * imageRatio;
+  }
+
+  const drawX = x + (width - drawWidth) / 2;
+  const drawY = y + (height - drawHeight) / 2;
+
+  ctx.drawImage(image, sx, sy, frameWidth, frameHeight, drawX, drawY, drawWidth, drawHeight);
+  return true;
+}
+
+function clampFrame(frame, atlas) {
+  const maxFrame = Math.max(1, atlas.frameCount) - 1;
+  return Math.max(0, Math.min(maxFrame, frame));
+}
+
+function frameFromRatio(ratio, atlas) {
+  const safeRatio = Math.max(0, Math.min(1, ratio));
+  return clampFrame(Math.round(safeRatio * (atlas.frameCount - 1)), atlas);
+}
+
+function getBarricadeImage() {
+  if (!assets.barricade.length) {
+    return null;
+  }
+  return assets.barricade[0];
+}
+
+function getBarricadeFrame() {
+  const hpRatio = state.barricadeHp / state.maxBarricadeHp;
+  const damageRatio = 1 - hpRatio;
+  return frameFromRatio(damageRatio, atlasConfig.barricade);
+}
+
+function getCarImage() {
+  if (!assets.car.length) {
+    return null;
+  }
+  return assets.car[0];
+}
+
+function getCarFrame() {
+  const repairRatio = state.carFixSteps / 10;
+  return frameFromRatio(repairRatio, atlasConfig.car);
+}
+
+function getZombieImage(index) {
+  if (!assets.zombies.length) {
+    return null;
+  }
+  return assets.zombies[index % assets.zombies.length];
+}
+
+function getZombieFrame(index) {
+  return clampFrame(index % atlasConfig.zombies.frameCount, atlasConfig.zombies);
+}
+
+function getDiceFrameForAssignment(diceAssigned) {
+  const ratio = diceAssigned / 4;
+  return frameFromRatio(ratio, atlasConfig.dice);
+}
 
 function logEvent(message) {
   state.logs.unshift(message);
@@ -321,29 +468,75 @@ function drawBoard() {
     const col = index % cols;
     const x = lawnX + 18 + col * (zombieSize * 2 + 6);
     const y = panelY + 52 + row * (zombieSize * 2 + 6);
-    ctx.fillStyle = "#7ac76f";
-    ctx.beginPath();
-    ctx.arc(x, y, zombieSize, 0, Math.PI * 2);
-    ctx.fill();
+    const zombieImage = getZombieImage(index);
+    const zombieFrame = getZombieFrame(index);
+    const drewImage = drawAtlasFrameContain(
+      zombieImage,
+      atlasConfig.zombies,
+      zombieFrame,
+      x - zombieSize,
+      y - zombieSize,
+      zombieSize * 2,
+      zombieSize * 2
+    );
+    if (!drewImage) {
+      ctx.fillStyle = "#7ac76f";
+      ctx.beginPath();
+      ctx.arc(x, y, zombieSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
+
+  const barricadeImage = getBarricadeImage();
+  const barricadeImageDrawn = drawAtlasFrameContain(
+    barricadeImage,
+    atlasConfig.barricade,
+    getBarricadeFrame(),
+    barricadeX + 16,
+    panelY + 56,
+    panelWidth - 32,
+    120
+  );
 
   const hpPercent = state.barricadeHp / state.maxBarricadeHp;
   ctx.fillStyle = "#101723";
-  ctx.fillRect(barricadeX + 16, panelY + 56, panelWidth - 32, 34);
+  ctx.fillRect(barricadeX + 16, panelY + 186, panelWidth - 32, 20);
   ctx.fillStyle = "#2f7dd3";
-  ctx.fillRect(barricadeX + 16, panelY + 56, (panelWidth - 32) * hpPercent, 34);
+  ctx.fillRect(barricadeX + 16, panelY + 186, (panelWidth - 32) * hpPercent, 20);
   ctx.fillStyle = "#dbe6ff";
   ctx.font = "bold 16px Segoe UI";
-  ctx.fillText(`HP: ${state.barricadeHp}/${state.maxBarricadeHp}`, barricadeX + 16, panelY + 115);
+  if (!barricadeImageDrawn) {
+    ctx.fillStyle = "#8599bb";
+    ctx.fillRect(barricadeX + 16, panelY + 56, panelWidth - 32, 120);
+  }
+  ctx.fillStyle = "#dbe6ff";
+  ctx.fillText(`HP: ${state.barricadeHp}/${state.maxBarricadeHp}`, barricadeX + 16, panelY + 228);
+
+  const carImage = getCarImage();
+  const carImageDrawn = drawAtlasFrameContain(carImage, atlasConfig.car, getCarFrame(), garageX + 16, panelY + 56, panelWidth - 32, 120);
 
   const carPercent = state.carFixSteps / 10;
   ctx.fillStyle = "#101723";
-  ctx.fillRect(garageX + 16, panelY + 56, panelWidth - 32, 34);
+  ctx.fillRect(garageX + 16, panelY + 186, panelWidth - 32, 20);
   ctx.fillStyle = "#f0b14d";
-  ctx.fillRect(garageX + 16, panelY + 56, (panelWidth - 32) * carPercent, 34);
+  ctx.fillRect(garageX + 16, panelY + 186, (panelWidth - 32) * carPercent, 20);
   ctx.fillStyle = "#dbe6ff";
   ctx.font = "bold 16px Segoe UI";
-  ctx.fillText(`Car Fix: ${state.carFixSteps * 10}%`, garageX + 16, panelY + 115);
+  if (!carImageDrawn) {
+    ctx.fillStyle = "#ad8b6a";
+    ctx.fillRect(garageX + 16, panelY + 56, panelWidth - 32, 120);
+  }
+  ctx.fillStyle = "#dbe6ff";
+  ctx.fillText(`Car Fix: ${state.carFixSteps * 10}%`, garageX + 16, panelY + 228);
+
+  if (assets.dice[0]) {
+    const lawnFrame = getDiceFrameForAssignment(state.assignedDice.lawn);
+    drawAtlasFrameContain(assets.dice[0], atlasConfig.dice, lawnFrame, lawnX + 16, panelY + panelHeight - 86, 48, 48);
+  }
+  if (assets.dice[0]) {
+    const garageFrame = getDiceFrameForAssignment(state.assignedDice.garage);
+    drawAtlasFrameContain(assets.dice[0], atlasConfig.dice, garageFrame, garageX + panelWidth - 64, panelY + panelHeight - 86, 48, 48);
+  }
 
   ctx.fillStyle = "#c6d2eb";
   ctx.font = "14px Segoe UI";
@@ -412,4 +605,5 @@ rewardPanel.querySelectorAll("button").forEach((button) => {
 
 window.addEventListener("resize", drawBoard);
 
+loadAssets();
 setupGame();
