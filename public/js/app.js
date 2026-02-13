@@ -17,6 +17,11 @@ const buttonSpawn = document.getElementById("btn-spawn");
 const buttonRoll = document.getElementById("btn-roll");
 const buttonAttack = document.getElementById("btn-attack");
 const buttonNext = document.getElementById("btn-next");
+const mobileButtonSetup = document.getElementById("m-btn-setup");
+const mobileButtonSpawn = document.getElementById("m-btn-spawn");
+const mobileButtonRoll = document.getElementById("m-btn-roll");
+const mobileButtonAttack = document.getElementById("m-btn-attack");
+const mobileButtonNext = document.getElementById("m-btn-next");
 
 const buttonPresetBalanced = document.getElementById("btn-preset-balanced");
 const buttonPresetOffense = document.getElementById("btn-preset-offense");
@@ -674,10 +679,24 @@ function updateUi() {
   buttonAttack.disabled = !canAttack;
   rewardPanel.hidden = !state.phase.startsWith("Phase 5");
 
+  if (mobileButtonSpawn) {
+    mobileButtonSpawn.disabled = !canSpawn;
+  }
+  if (mobileButtonRoll) {
+    mobileButtonRoll.disabled = !canRoll;
+  }
+  if (mobileButtonAttack) {
+    mobileButtonAttack.disabled = !canAttack;
+  }
+
   const recommended = getRecommendedAction();
   assistantTip.textContent = recommended.tip;
   buttonNext.textContent = recommended.label;
   buttonNext.disabled = !recommended.enabled;
+  if (mobileButtonNext) {
+    mobileButtonNext.textContent = recommended.enabled ? "Next" : "Wait";
+    mobileButtonNext.disabled = !recommended.enabled;
+  }
 
   updateLogUi();
   drawBoard();
@@ -712,6 +731,27 @@ buttonPresetOffense.addEventListener("click", () => {
 buttonPresetDefense.addEventListener("click", () => {
   setDicePreset(1, 3, 0);
 });
+
+if (mobileButtonSetup) {
+  mobileButtonSetup.addEventListener("click", setupGame);
+}
+if (mobileButtonSpawn) {
+  mobileButtonSpawn.addEventListener("click", runSpawnPhase);
+}
+if (mobileButtonRoll) {
+  mobileButtonRoll.addEventListener("click", runRollPhase);
+}
+if (mobileButtonAttack) {
+  mobileButtonAttack.addEventListener("click", runAttackPhase);
+}
+if (mobileButtonNext) {
+  mobileButtonNext.addEventListener("click", () => {
+    const recommended = getRecommendedAction();
+    if (recommended.enabled && recommended.run) {
+      recommended.run();
+    }
+  });
+}
 
 rewardPanel.querySelectorAll("button").forEach((button) => {
   button.addEventListener("click", () => {

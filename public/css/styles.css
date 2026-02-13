@@ -145,6 +145,7 @@ button {
   border-radius: 8px;
   cursor: pointer;
   transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  min-height: 40px;
 }
 
 button:hover {
@@ -270,6 +271,10 @@ input[type="number"] {
   font-size: 16px;
 }
 
+.mobile-action-bar {
+  display: none;
+}
+
 #log-list {
   margin: 0;
   padding-left: 18px;
@@ -303,5 +308,36 @@ input[type="number"] {
 
   .assistant-panel {
     align-items: stretch;
+  }
+
+  button {
+    min-height: 46px;
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+
+  body {
+    padding-bottom: 92px;
+  }
+
+  .mobile-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid #d6deed;
+    background: rgba(250, 252, 255, 0.98);
+    backdrop-filter: blur(4px);
+    z-index: 60;
+  }
+
+  .mobile-action-bar button {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 8px;
   }
 }
