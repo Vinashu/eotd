@@ -3,26 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EOTD Game</title>
+    <title>EOTD v1.02 UI Proposal</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <h1>EOTD Game</h1>
-      <p>Vanilla JS + Canvas (optional) scaffold</p>
+      <h1>Escape of the Dead — v1.02</h1>
+      <p>UI proposal based on the 5-phase rules flow</p>
     </header>
 
     <main class="stage">
-      <section class="panel">
-        <h2>Canvas Stage</h2>
-        <canvas id="game-canvas" width="960" height="540"></canvas>
-        <div class="hint">Resize the window to see the canvas adapt.</div>
+      <section class="panel stats-panel">
+        <h2>Game Status</h2>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <h3>Barricade HP</h3>
+            <p id="stat-barricade">10 / 10</p>
+          </article>
+          <article class="stat-card">
+            <h3>Car Fix</h3>
+            <p id="stat-car">0%</p>
+          </article>
+          <article class="stat-card">
+            <h3>Zombies Killed</h3>
+            <p id="stat-kills">0 / 10</p>
+          </article>
+          <article class="stat-card">
+            <h3>Zombies on Lawn</h3>
+            <p id="stat-lawn">1</p>
+          </article>
+          <article class="stat-card">
+            <h3>Round</h3>
+            <p id="stat-round">1</p>
+          </article>
+          <article class="stat-card">
+            <h3>Phase</h3>
+            <p id="stat-phase">Setup</p>
+          </article>
+        </div>
       </section>
 
-      <section class="panel">
-        <h2>Controls</h2>
-        <p>Open the console to see the game loop status.</p>
-        <button id="toggle-loop">Pause</button>
+      <section class="panel canvas-panel">
+        <h2>Board View</h2>
+        <canvas id="game-canvas" width="960" height="500"></canvas>
+        <div class="hint">Left: Lawn · Center: Barricade · Right: Garage</div>
+      </section>
+
+      <section class="panel controls-panel">
+        <h2>Phase Controls</h2>
+
+        <div class="action-row">
+          <button id="btn-setup">Reset Game</button>
+          <button id="btn-spawn">Phase 1: Spawn</button>
+          <button id="btn-roll">Phase 3: Roll Actions</button>
+          <button id="btn-attack">Phase 4: Zombie Attack</button>
+        </div>
+
+        <fieldset class="dice-assignments">
+          <legend>Phase 2: Assign 4 Action Dice</legend>
+          <label>
+            Lawn
+            <input id="dice-lawn" type="number" min="0" max="4" value="0" />
+          </label>
+          <label>
+            Barricade
+            <input id="dice-barricade" type="number" min="0" max="4" value="0" />
+          </label>
+          <label>
+            Garage
+            <input id="dice-garage" type="number" min="0" max="4" value="0" />
+          </label>
+          <p id="dice-status">Dice assigned: 0 / 4</p>
+        </fieldset>
+
+        <fieldset id="reward-panel" class="reward-panel" hidden>
+          <legend>Phase 5: Reward (10 kills)</legend>
+          <button data-reward="A">A — Destroy all zombies</button>
+          <button data-reward="B">B — Fix +10% car</button>
+          <button data-reward="C">C — No spawn next turn</button>
+          <button data-reward="D">D — Fix +3 HP barricade</button>
+        </fieldset>
+
+        <section class="log-wrap">
+          <h3>Action Log</h3>
+          <ul id="log-list"></ul>
+        </section>
       </section>
     </main>
 

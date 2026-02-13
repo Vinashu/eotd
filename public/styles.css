@@ -1,10 +1,13 @@
 :root {
-  --ink: #1b1b1b;
-  --paper: #f5efe6;
-  --accent: #c65a2e;
-  --accent-2: #2e6a7f;
+  --ink: #1a1f2b;
+  --paper: #f4f5f8;
   --panel: #ffffff;
-  --shadow: rgba(0, 0, 0, 0.12);
+  --accent: #8b2c2c;
+  --accent-2: #275f75;
+  --ok: #1f7a39;
+  --warn: #9d6b09;
+  --muted: #5a6478;
+  --shadow: rgba(13, 24, 40, 0.1);
 }
 
 * {
@@ -13,78 +16,209 @@
 
 body {
   margin: 0;
-  font-family: "Georgia", "Times New Roman", serif;
+  font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
-  background: radial-gradient(circle at 20% 20%, #fff7ec, var(--paper));
+  background: linear-gradient(180deg, #f9fafc 0%, var(--paper) 100%);
   min-height: 100vh;
 }
 
 .site-header {
-  padding: 32px 40px 12px;
+  padding: 24px 28px 8px;
 }
 
 .site-header h1 {
-  margin: 0 0 8px;
-  font-size: 40px;
-  letter-spacing: 1px;
+  margin: 0 0 6px;
+  font-size: clamp(26px, 3.6vw, 40px);
+}
+
+.site-header p {
+  margin: 0;
+  color: var(--muted);
 }
 
 .stage {
   display: grid;
-  grid-template-columns: minmax(280px, 2fr) minmax(220px, 1fr);
-  gap: 24px;
-  padding: 24px 40px 40px;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 16px 28px 28px;
+  max-width: 1240px;
+  margin: 0 auto;
 }
 
 .panel {
   background: var(--panel);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 12px 24px var(--shadow);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 10px 22px var(--shadow);
+  border: 1px solid #e6eaf1;
+}
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  border: 1px solid #e6eaf1;
+  background: #fafbfd;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.stat-card h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stat-card p {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
 }
 
 #game-canvas {
   display: block;
   width: 100%;
   height: auto;
-  background: #0d1b2a;
+  background: #141922;
   border-radius: 8px;
   border: 3px solid var(--accent-2);
 }
 
 .hint {
-  margin-top: 10px;
-  color: #5a5a5a;
+  margin-top: 8px;
+  color: var(--muted);
   font-size: 14px;
 }
 
 button {
   appearance: none;
-  border: 2px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
-  padding: 10px 18px;
-  font-size: 16px;
+  border: 1px solid #ced6e4;
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
 }
 
 button:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 12px var(--shadow);
+  border-color: #9fb0ca;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.controls-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dice-assignments,
+.reward-panel,
+.log-wrap {
+  border: 1px solid #e6eaf1;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.dice-assignments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.dice-assignments legend,
+.reward-panel legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.dice-assignments label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input[type="number"] {
+  padding: 8px;
+  border: 1px solid #cfd7e6;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+#dice-status {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.reward-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reward-panel button {
+  border-color: #d9c8ae;
+  background: #fff8ec;
+}
+
+.log-wrap h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+#log-list {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 180px;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+}
+
+#log-list li {
+  color: #2a3242;
+  line-height: 1.3;
 }
 
 @media (max-width: 900px) {
-  .stage {
-    grid-template-columns: 1fr;
-  }
-
   .site-header {
-    padding: 24px 24px 12px;
+    padding: 20px 18px 6px;
   }
 
   .stage {
-    padding: 16px 24px 32px;
+    padding: 12px 18px 24px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+
+  .dice-assignments {
+    grid-template-columns: 1fr;
   }
 }
