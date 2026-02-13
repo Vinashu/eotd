@@ -8,8 +8,13 @@
   </head>
   <body>
     <header class="site-header">
-      <h1>Escape of the Dead — v1.02</h1>
-      <p>UI proposal based on the 5-phase rules flow</p>
+      <div class="header-row">
+        <div>
+          <h1>Escape of the Dead — v1.02</h1>
+          <p>Playable prototype based on the 5-phase rules flow</p>
+        </div>
+        <p class="key-hint">Shortcuts: R reset · 1 spawn · 2 roll · 3 attack · N next</p>
+      </div>
     </header>
 
     <main class="stage">
@@ -19,14 +24,17 @@
           <article class="stat-card">
             <h3>Barricade HP</h3>
             <p id="stat-barricade">10 / 10</p>
+            <div class="meter"><span id="meter-hp"></span></div>
           </article>
           <article class="stat-card">
             <h3>Car Fix</h3>
             <p id="stat-car">0%</p>
+            <div class="meter"><span id="meter-car"></span></div>
           </article>
           <article class="stat-card">
             <h3>Zombies Killed</h3>
             <p id="stat-kills">0 / 10</p>
+            <div class="meter"><span id="meter-kills"></span></div>
           </article>
           <article class="stat-card">
             <h3>Zombies on Lawn</h3>
@@ -52,6 +60,11 @@
       <section class="panel controls-panel">
         <h2>Phase Controls</h2>
 
+        <section class="assistant-panel" aria-live="polite">
+          <p id="assistant-tip">Use Reset Game to start.</p>
+          <button id="btn-next" class="btn-primary">Next Recommended Step</button>
+        </section>
+
         <div class="action-row">
           <button id="btn-setup">Reset Game</button>
           <button id="btn-spawn">Phase 1: Spawn</button>
@@ -61,6 +74,11 @@
 
         <fieldset class="dice-assignments">
           <legend>Phase 2: Assign 4 Action Dice</legend>
+          <div class="preset-row">
+            <button type="button" id="btn-preset-balanced">Balanced</button>
+            <button type="button" id="btn-preset-offense">Offense</button>
+            <button type="button" id="btn-preset-defense">Defense</button>
+          </div>
           <label>
             Lawn
             <input id="dice-lawn" type="number" min="0" max="4" value="0" />
@@ -73,7 +91,7 @@
             Garage
             <input id="dice-garage" type="number" min="0" max="4" value="0" />
           </label>
-          <p id="dice-status">Dice assigned: 0 / 4</p>
+          <p id="dice-status" class="dice-status">Dice assigned: 0 / 4</p>
         </fieldset>
 
         <fieldset id="reward-panel" class="reward-panel" hidden>

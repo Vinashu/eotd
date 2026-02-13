@@ -7,17 +7,26 @@ const statKills = document.getElementById("stat-kills");
 const statLawn = document.getElementById("stat-lawn");
 const statRound = document.getElementById("stat-round");
 const statPhase = document.getElementById("stat-phase");
+const meterHp = document.getElementById("meter-hp");
+const meterCar = document.getElementById("meter-car");
+const meterKills = document.getElementById("meter-kills");
 const logList = document.getElementById("log-list");
 
 const buttonSetup = document.getElementById("btn-setup");
 const buttonSpawn = document.getElementById("btn-spawn");
 const buttonRoll = document.getElementById("btn-roll");
 const buttonAttack = document.getElementById("btn-attack");
+const buttonNext = document.getElementById("btn-next");
+
+const buttonPresetBalanced = document.getElementById("btn-preset-balanced");
+const buttonPresetOffense = document.getElementById("btn-preset-offense");
+const buttonPresetDefense = document.getElementById("btn-preset-defense");
 
 const inputDiceLawn = document.getElementById("dice-lawn");
 const inputDiceBarricade = document.getElementById("dice-barricade");
 const inputDiceGarage = document.getElementById("dice-garage");
 const diceStatus = document.getElementById("dice-status");
+const assistantTip = document.getElementById("assistant-tip");
 
 const rewardPanel = document.getElementById("reward-panel");
 
@@ -182,6 +191,77 @@ function getZombieFrame(index) {
 function getDiceFrameForAssignment(diceAssigned) {
   const ratio = diceAssigned / 4;
   return frameFromRatio(ratio, atlasConfig.dice);
+}
+
+function setDicePreset(lawn, barricade, garage) {
+  inputDiceLawn.value = String(lawn);
+  inputDiceBarricade.value = String(barricade);
+  inputDiceGarage.value = String(garage);
+  syncDiceFromInputs();
+  updateUi();
+}
+
+function getRecommendedAction() {
+  if (state.won || state.lost) {
+    return {
+      tip: "Game ended. Press Reset Game to start a new run.",
+      label: "Reset Game",
+      enabled: true,
+      run: setupGame
+    };
+  }
+
+  if (state.phase.startsWith("Phase 1")) {
+    return {
+      tip: "Start the round by spawning zombies for current car progress.",
+      label: "Run Phase 1: Spawn",
+      enabled: true,
+      run: runSpawnPhase
+    };
+  }
+
+  if (state.phase.startsWith("Phase 2")) {
+    const diceTotal = totalAssignedDice();
+    if (diceTotal !== 4) {
+      return {
+        tip: `Assign exactly 4 dice before rolling. Current: ${diceTotal}/4.`,
+        label: "Complete Dice Assignment",
+        enabled: false,
+        run: null
+      };
+    }
+    return {
+      tip: "Dice assignment is valid. Roll to resolve actions.",
+      label: "Run Phase 3: Roll Actions",
+      enabled: true,
+      run: runRollPhase
+    };
+  }
+
+  if (state.phase.startsWith("Phase 4")) {
+    return {
+      tip: "Resolve zombie attacks against the barricade.",
+      label: "Run Phase 4: Zombie Attack",
+      enabled: true,
+      run: runAttackPhase
+    };
+  }
+
+  if (state.phase.startsWith("Phase 5")) {
+    return {
+      tip: "Choose one reward to continue to the next round.",
+      label: "Select Reward Below",
+      enabled: false,
+      run: null
+    };
+  }
+
+  return {
+    tip: "Use Reset Game to initialize the game state.",
+    label: "Reset Game",
+    enabled: true,
+    run: setupGame
+  };
 }
 
 function logEvent(message) {
@@ -563,22 +643,41 @@ function updateLogUi() {
 
 function updateUi() {
   syncDiceFromInputs();
+  const diceTotal = totalAssignedDice();
+
   statBarricade.textContent = `${state.barricadeHp} / ${state.maxBarricadeHp}`;
   statCar.textContent = `${state.carFixSteps * 10}%`;
   statKills.textContent = `${state.zombiesKilled} / 10`;
   statLawn.textContent = String(state.lawnZombies);
   statRound.textContent = String(state.round);
   statPhase.textContent = state.phase;
-  diceStatus.textContent = `Dice assigned: ${totalAssignedDice()} / 4`;
+  diceStatus.textContent = `Dice assigned: ${diceTotal} / 4`;
+
+  meterHp.style.width = `${(state.barricadeHp / state.maxBarricadeHp) * 100}%`;
+  meterCar.style.width = `${(state.carFixSteps / 10) * 100}%`;
+  meterKills.style.width = `${(state.zombiesKilled / 10) * 100}%`;
+
+  if (diceTotal === 4) {
+    diceStatus.classList.add("is-valid");
+    diceStatus.classList.remove("is-invalid");
+  } else {
+    diceStatus.classList.add("is-invalid");
+    diceStatus.classList.remove("is-valid");
+  }
 
   const canSpawn = state.phase.startsWith("Phase 1") && !state.won && !state.lost;
-  const canRoll = state.phase.startsWith("Phase 2") && !state.won && !state.lost;
+  const canRoll = state.phase.startsWith("Phase 2") && !state.won && !state.lost && diceTotal === 4;
   const canAttack = state.phase.startsWith("Phase 4") && !state.won && !state.lost;
 
   buttonSpawn.disabled = !canSpawn;
   buttonRoll.disabled = !canRoll;
   buttonAttack.disabled = !canAttack;
   rewardPanel.hidden = !state.phase.startsWith("Phase 5");
+
+  const recommended = getRecommendedAction();
+  assistantTip.textContent = recommended.tip;
+  buttonNext.textContent = recommended.label;
+  buttonNext.disabled = !recommended.enabled;
 
   updateLogUi();
   drawBoard();
@@ -595,6 +694,24 @@ buttonSetup.addEventListener("click", setupGame);
 buttonSpawn.addEventListener("click", runSpawnPhase);
 buttonRoll.addEventListener("click", runRollPhase);
 buttonAttack.addEventListener("click", runAttackPhase);
+buttonNext.addEventListener("click", () => {
+  const recommended = getRecommendedAction();
+  if (recommended.enabled && recommended.run) {
+    recommended.run();
+  }
+});
+
+buttonPresetBalanced.addEventListener("click", () => {
+  setDicePreset(2, 1, 1);
+});
+
+buttonPresetOffense.addEventListener("click", () => {
+  setDicePreset(3, 0, 1);
+});
+
+buttonPresetDefense.addEventListener("click", () => {
+  setDicePreset(1, 3, 0);
+});
 
 rewardPanel.querySelectorAll("button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -604,6 +721,33 @@ rewardPanel.querySelectorAll("button").forEach((button) => {
 });
 
 window.addEventListener("resize", drawBoard);
+
+window.addEventListener("keydown", (event) => {
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (activeTag === "INPUT" || activeTag === "TEXTAREA") {
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+  if (key === "r") {
+    setupGame();
+  }
+  if (key === "1") {
+    runSpawnPhase();
+  }
+  if (key === "2") {
+    runRollPhase();
+  }
+  if (key === "3") {
+    runAttackPhase();
+  }
+  if (key === "n") {
+    const recommended = getRecommendedAction();
+    if (recommended.enabled && recommended.run) {
+      recommended.run();
+    }
+  }
+});
 
 loadAssets();
 setupGame();
